@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-commerce Web</title>
+
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body { background: #f8f8f8; color: #333; }
+
+    /* Navbar */
+    .navbar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: white; padding: 15px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .navbar .logo { font-size: 28px; font-weight: bold; color: #ff3f6c; }
+    .navbar nav a {
+      margin: 0 12px; text-decoration: none; color: #333;
+      font-weight: 500; cursor: pointer; transition: color 0.3s;
+    }
+    .navbar nav a:hover { color: #ff3f6c; }
+    .search-bar input {
+      padding: 7px 12px; width: 220px; border: 1px solid #ccc;
+      border-radius: 20px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                  url("https://img.freepik.com/premium-psd/banner-template-online-fashion-sale_23-2148585403.jpg");
+      background-size: cover; background-position: center;
+      color: white; text-align: center;
+      padding: 100px 20px; border-radius: 0 0 30px 30px;
+    }
+    .hero h1 { font-size: 48px; margin-bottom: 15px; }
+    .hero p { font-size: 20px; margin-bottom: 25px; }
+    .hero button {
+      padding: 12px 25px; font-size: 18px;
+      border: none; border-radius: 30px; cursor: pointer;
+      background: #ff3f6c; color: white; transition: 0.3s;
+    }
+    .hero button:hover { background: #e63659; }
+
+    /* Categories */
+    .categories {
+      margin: 50px auto; text-align: center;
+    }
+    .categories h2 { margin-bottom: 20px; }
+    .category-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px; padding: 0 20px;
+    }
+    .category {
+      background: white; padding: 20px; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    .category:hover { transform: translateY(-5px); }
+    .category img {
+      width: 100%; height: 150px; object-fit: cover; border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Featured Products */
+    .featured {
+      margin: 50px auto; text-align: center;
+    }
+    .featured h2 { margin-bottom: 20px; }
+    .featured-products {
+      display: flex; gap: 20px; overflow-x: auto; padding: 0 20px;
+      scroll-snap-type: x mandatory;
+    }
+    .featured-products::-webkit-scrollbar { display: none; }
+    .featured .product {
+      flex: 0 0 200px; scroll-snap-align: center;
+    }
+
+    /* Product & Cart Styles */
+    .section { padding: 20px; text-align: center; }
+    .hidden { display: none; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; padding: 0 20px; }
+    .product { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .product:hover { transform: scale(1.03); }
+    .product img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; }
+    .product h3 { margin: 10px 0; }
+    .product button {
+      background: #ff3f6c; color: white; border: none;
+      padding: 8px 12px; border-radius: 5px; cursor: pointer;
+    }
+    .product button:hover { background: #e63659; }
+
+    #cartItems { list-style: none; margin-top: 20px; padding: 0; }
+    #cartItems li { background: white; margin: 8px auto; padding: 10px; border-radius: 5px; width: 80%; display: flex; justify-content: space-between; align-items: center; }
+    #cartTotal { margin-top: 15px; font-weight: bold; font-size: 18px; }
+    .qty-btn {
+      padding: 2px 8px; margin: 0 5px; border: none; border-radius: 4px;
+      cursor: pointer; background: #ddd;
+    }
+    .remove-btn {
+      background: red; color: white; padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer;
+    }
+
+    footer { background: #222; color: white; text-align: center; padding: 15px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">ShopNow</div>
+    <nav>
+      <a onclick="showSection('home')">Home</a>
+      <a onclick="showSection('products')">Products</a>
+      <a onclick="showSection('cart')">Cart 🛒</a>
+    </nav>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search for products" onkeyup="searchProducts()">
+    </div>
+  </header>
+
+  <!-- Home Section -->
+  <section id="home" class="section">
+    <div class="hero">
+      <h1>Discover the Latest Trends</h1>
+      <p>Exclusive deals on fashion, electronics & lifestyle</p>
+      <button onclick="showSection('products')">Shop Now</button>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories">
+      <h2>Shop by Category</h2>
+      <div class="category-grid">
+        <div class="category">
+          <img src="https://img.freepik.com/free-photo/portrait-handsome-smiling-young-man-dressed-shirt_171337-1559.jpg" alt="Fashion">
+          <h3>Fashion</h3>
+        </div>
+        <div class="category">
+          <img src="https://img.freepik.com/free-photo/laptop-smartphone-composition_23-2147690525.jpg" alt="Electronics">
+          <h3>Electronics</h3>
+        </div>
+        <div class="category">
+          <img src="https://img.freepik.com/free-photo/beautiful-woman-wearing-sunglasses_23-2148578005.jpg" alt="Accessories">
+          <h3>Accessories</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Products -->
+    <div class="featured">
+      <h2>Featured Products</h2>
+      <div class="featured-products" id="featuredProducts"></div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="products" class="section hidden">
+    <h2>Trending Products</h2>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- Cart Section -->
+  <section id="cart" class="section hidden">
+    <h2>Your Cart</h2>
+    <ul id="cartItems"></ul>
+    <p id="cartTotal">Total: ₹0</p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; Made with ❤️ using HTML, CSS, JS</p>
+  </footer>
+
+  <script>
+    // Products (same 18 from before, shortened here for brevity)
+    const products = [
+      { name: "T-Shirt", price: 499, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRG4tyW9sLuSSGG1yZNH6PpuZXom0LWO2g9-idQfBa4r8gbjbdE3Su-eipMd6J8qRUULsQ&usqp=CAU" },
+      { name: "Jeans", price: 999, img: "https://bananaclub.co.in/cdn/shop/files/RibbedBleuStraightfitJeans_1.jpg?v=1738822164&width=500" },
+      { name: "Shoes", price: 1499, img: "https://assets.ajio.com/medias/sys_master/root/20241113/PITW/67348244f9b8ef490b21450b/-473Wx593H-469643547-black-MODEL.jpg" },
+      { name: "Jacket", price: 1999, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSy_cXay1ZkXT6oGsRs8T7Kvy0g8pEzhkQlcQ&s" },
+      { name: "Watch", price: 2499, img: "https://sylvi.in/cdn/shop/files/Sylvi_Iconic_Black_No_hand_800x1000_95ca679c-3634-4857-8a2a-d5b3220fd3cf_1080x.webp?v=1690541997" },
+      { name: "Cap", price: 299, img: "https://img.freepik.com/premium-psd/black-cap-isolated-transparent-background_1092965-2523.jpg" },
+      { name: "Backpack", price: 1299, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEZCfEaUhpFllZzGkmscPKZRoJn0fOYa8MuQ&s" },
+      { name: "Sunglasses", price: 799, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8PillHi3ydrIY6_Z0876NDeYUbuDnJCeysw&s" },
+      { name: "Headphones", price: 1999, img: "https://m.media-amazon.com/images/I/71o8Q5XJS5L._AC_UL480_FMwebp_QL65_.jpg" },
+      { name: "Smartphone", price: 14999, img: "https://images-cdn.ubuy.co.in/634d031dba8fe623b47893cc-smart-phone-android-8-1-smartphone-hd.jpg" },
+      { name: "Laptop", price: 49999, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqfapnDEBg7qijQNEBJu171EGbZ0g03YTPaw&s" },
+      { name: "Earbuds", price: 2499, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRoH1FVqXmtQaPVbxYo6PYydWBazgypysZjA&s" },
+      { name: "Formal Shirt", price: 899, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUHx-IYZqyshyfBj3O4-GiNp8vC-Ek7eW4CQ&s" },
+      { name: "Kurta", price: 1299, img: "https://5.imimg.com/data5/ANDROID/Default/2022/8/KS/VQ/IG/137063079/product-jpeg-500x500.jpg" },
+      { name: "Handbag", price: 1599, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROvbgeQYK1c7W5Vim4Ej8pfCRjBq4JgNPNfA&s" },
+      { name: "Perfume", price: 999, img: "https://www.wildstone.in/cdn/shop/files/Artboard_3_f0a9a067-92da-4007-a17d-9f6e483ff0c3.jpg?v=1721215797" },
+      { name: "Bracelet", price: 499, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs996ZvzbXuOTCNBCK9uNZ7qeAChVJjP7G5g&s" },
+      { name: "Wallet", price: 699, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl3QDD2VpDhfYoi4cyv3UaEKfZgRLwoRdCgg&s" }
+    ];
+
+    let cart = [];
+
+    // Load products
+    function loadProducts(list = products) {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+      list.forEach((p, i) => {
+        grid.innerHTML += `
+          <div class="product">
+            <img src="${p.img}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+            <button onclick="addToCart(${i})">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+    // Featured products (first 5)
+    function loadFeatured() {
+      const featured = document.getElementById("featuredProducts");
+      featured.innerHTML = "";
+      products.slice(0, 5).forEach((p, i) => {
+        featured.innerHTML += `
+          <div class="product">
+            <img src="${p.img}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+          </div>
+        `;
+      });
+    }
+
+    // Add to cart
+    function addToCart(index) {
+      const product = products[index];
+      const existing = cart.find(item => item.name === product.name);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      showCart();
+    }
+
+    // Show cart
+    function showCart() {
+      const cartList = document.getElementById("cartItems");
+      const totalElem = document.getElementById("cartTotal");
+      cartList.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, idx) => {
+        total += item.price * item.qty;
+        cartList.innerHTML += `
+          <li>
+            ${item.name} - ₹${item.price} × ${item.qty}
+            <div>
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+              <button class="remove-btn" onclick="removeItem(${idx})">Remove</button>
+            </div>
+          </li>
+        `;
+      });
+      totalElem.innerText = "Total: ₹" + total;
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      showCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      showCart();
+    }
+
+    function showSection(section) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(section).classList.remove("hidden");
+      if (section === "products") loadProducts();
+      if (section === "cart") showCart();
+    }
+
+    function searchProducts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(query));
+      loadProducts(filtered);
+    }
+
+    // Load featured on start
+    loadFeatured();
+  </script>
+</body>
+</html>
